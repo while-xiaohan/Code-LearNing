@@ -1,5 +1,32 @@
-/*
-!/JAVA/java
-!/JAVA/MySQL_Notes.md
-!/Web/HBuilderProjects
-!/.gitignore
+#######原版gitignore#######
+# /*
+# !/JAVA/java
+# !/JAVA/MySQL_Notes.md
+# !/Web/HBuilderProjects
+# !/.gitignore
+# !/RTOS/STM32F401/Fly2
+# !/RTOS/STM32F401/PlantμC
+
+
+.vscode
+PDF
+参赛证书
+开发包
+网安实验
+网络编程(进阶)
+
+JAVA/Java基础案例教程（第2版）-PPT
+JAVA/MySQL数据库技术与应用（慕课版）_PPT
+JAVA/PHPSQL
+RTOS/51单片机入门教程资料
+RTOS/嵌入式系统课
+RTOS/STM32 - 快捷方式.lnk
+RTOS/STM32入门教程资料
+RTOS/STM32F401/AAAMainProject
+RTOS/STM32F401/Fly_uCOS
+RTOS/STM32F401/F401购板二.hex
+RTOS/STM32F401/Fly2.zip
+RTOS/STM32F401/PlantμC.zip
+Web/HBuilderX
+Web/JavaScript课件
+Web/WEB课件PPT
