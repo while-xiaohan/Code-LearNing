@@ -1,0 +1,23 @@
+# GitLab 推送 main 后，自动镜像回 GitHub（Code-LearNing）
+# 只在 GitLab 领先时推，避免双向 CI 互相触发死循环
+mirror-to-github:
+  stage: .pre
+  image: alpine:latest
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache git
+  script:
+    - git clone https://oauth2:${GH_TOKEN}@github.com/while-xiaohan/Code-LearNing.git gh-mirror
+    - cd gh-mirror
+    - git fetch origin main
+    - git config user.name "gitlab-mirror"
+    - git config user.email "gitlab-mirror@noreply"
+    - |
+      if [ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD)" ]; then
+        git push origin HEAD:main || echo "GitHub 拒绝推送，请检查 GH_TOKEN"
+      else
+        echo "GitHub 已同步，跳过"
+      fi
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
