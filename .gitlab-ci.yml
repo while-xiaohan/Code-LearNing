@@ -1,5 +1,28 @@
-# GitLab 推送 main 后，自动镜像回 GitHub（Code-LearNing）
-# 只在 GitLab 领先时推，避免双向 CI 互相触发死循环
+# GitLab 与 GitHub 双仓库自动镜像
+# 1) push 触发：GitLab 推送 main 后把本次提交镜像回 GitHub
+# 2) 定时触发：GitLab 计划任务每小时从 GitHub 拉取，落后则镜像到 GitLab
+# 两向都用"只在落后时推"，避免互相触发死循环
+
+pull-from-github:
+  stage: .pre
+  image: alpine:latest
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apk add --no-cache git
+  script:
+    - git remote remove gh 2>/dev/null || true
+    - git remote add gh https://oauth2:${GH_TOKEN}@github.com/while-xiaohan/Code-LearNing.git
+    - git fetch gh main
+    - |
+      if [ "$(git rev-parse gh/main)" != "$(git rev-parse HEAD)" ]; then
+        git push origin gh/main:main || echo "GH->GitLab push failed"
+      else
+        echo "GitHub already synced, skip"
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
 mirror-to-github:
   stage: .pre
   image: alpine:latest
@@ -8,16 +31,13 @@ mirror-to-github:
   before_script:
     - apk add --no-cache git
   script:
-    - git clone https://oauth2:${GH_TOKEN}@github.com/while-xiaohan/Code-LearNing.git gh-mirror
-    - cd gh-mirror
-    - git fetch origin main
-    - git config user.name "gitlab-mirror"
-    - git config user.email "gitlab-mirror@noreply"
+    - git remote add gh https://oauth2:${GH_TOKEN}@github.com/while-xiaohan/Code-LearNing.git
+    - git fetch gh main
     - |
-      if [ "$(git rev-parse FETCH_HEAD)" != "$(git rev-parse HEAD)" ]; then
-        git push origin HEAD:main || echo "GitHub 拒绝推送，请检查 GH_TOKEN"
+      if [ "$(git rev-parse gh/main)" != "$(git rev-parse HEAD)" ]; then
+        git push gh $(git rev-parse HEAD):main || echo "GitLab->GH push failed"
       else
-        echo "GitHub 已同步，跳过"
+        echo "GitHub already synced, skip"
       fi
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
